@@ -9,6 +9,7 @@ import { books } from '../data/culture/books';
 import { movies } from '../data/culture/movies';
 import { toys } from '../data/nostalgia/toys';
 import { allEvents, eventStats } from '../data/events';
+import { imageGalleryStats } from '../data/imageGallery';
 
 function pick<T extends { featured?: boolean }>(items: T[], count: number): T[] {
   const featured = items.filter((item) => item.featured);
@@ -30,38 +31,43 @@ const years = Array.from({ length: site.endYear - site.startYear + 1 }, (_, inde
 const marqueeYears = [...years, ...years];
 
 const memoryPool = [
-  ...pick(songs, 6).map((song) => ({
+  ...pick(songs, 14).map((song) => ({
     kind: '一首歌',
     title: song.title,
     meta: `${song.artist} · ${song.year}`,
     text: song.lyric ? `「${song.lyric}」` : song.description,
+    href: `/music/${song.id}/`,
   })),
-  ...pick(movies, 5).map((movie) => ({
+  ...pick(movies, 12).map((movie) => ({
     kind: '一部影视',
     title: movie.title,
     meta: `${movie.year} · ${movie.type}`,
     text: movie.quote ? `「${movie.quote}」` : movie.description,
+    href: `/movies/${movie.id}/`,
   })),
-  ...pick(books, 5).map((book) => ({
+  ...pick(books, 10).map((book) => ({
     kind: '一本书',
     title: book.title,
     meta: `${book.author} · ${book.year}`,
     text: book.quote ? `「${book.quote}」` : book.description,
+    href: `/books/${book.id}/`,
   })),
-  ...pick(toys, 5).map((toy) => ({
+  ...pick(toys, 10).map((toy) => ({
     kind: '一件老物件',
     title: toy.name,
     meta: `${toy.yearStart} 年前后 · ${toy.category}`,
     text: toy.memory ?? toy.description,
+    href: `/toys/${toy.id}/`,
   })),
   ...allEvents
-    .filter((_, index) => index % Math.max(1, Math.floor(allEvents.length / 6)) === 0)
-    .slice(0, 6)
+    .filter((_, index) => index % Math.max(1, Math.floor(allEvents.length / 12)) === 0)
+    .slice(0, 12)
     .map((event) => ({
       kind: '那一年',
       title: event.title,
       meta: `${event.year} · ${event.scope === 'china' ? '中国' : '世界'}`,
       text: event.description,
+      href: `/timeline/${event.year}/`,
     })),
 ];
 const memoryJson = JSON.stringify(memoryPool).replace(/</g, '\\u003c');
@@ -84,7 +90,7 @@ const stats = [
   { value: '30', unit: '年', label: '1980 — 2009' },
   { value: String(eventStats.total), unit: '件', label: '大事记' },
   { value: String(songs.length), unit: '首', label: '华语金曲' },
-  { value: String(toys.length), unit: '件', label: '老物件' },
+  { value: String(imageGalleryStats.images.toLocaleString('zh-CN')), unit: '张', label: '角色影像' },
 ];
 ---
 
@@ -236,7 +242,7 @@ const stats = [
           点击唱片 · 播放《{heroSong?.title ?? '样样红'}》
         </p>
 
-        <div class="absolute -right-3 top-3 h-[58%] w-[2px] origin-top rotate-[26deg] bg-gradient-to-b from-cream/50 to-cream/10" aria-hidden="true">
+        <div class="vinyl-tonearm absolute -right-3 top-3 h-[58%] w-[2px] origin-top rotate-[18deg] bg-gradient-to-b from-cream/55 to-cream/10 transition-transform duration-700" aria-hidden="true">
           <span class="absolute -bottom-2 -left-1 h-3 w-3 rotate-45 border border-cream/40 bg-night"></span>
         </div>
 
@@ -260,15 +266,21 @@ const stats = [
       </div>
     </div>
 
-    <!-- 年份走马灯 -->
+    <!-- 年份走马灯（点击直达年度页） -->
     <div class="relative z-10 overflow-hidden border-t border-cream/15 bg-night-soft/80 py-3">
       <div class="marquee-track items-center gap-0">
         {
-          [0, 1].map(() => (
-            <div class="flex shrink-0 items-center">
+          [0, 1].map((_, groupIdx) => (
+            <div class="flex shrink-0 items-center" aria-hidden={groupIdx === 1 ? 'true' : undefined}>
               {marqueeYears.map((year) => (
                 <span class="flex items-center">
-                  <span class="px-4 font-mono text-[11px] tracking-[0.22em] text-cream/40">{year}</span>
+                  <a
+                    href={`/timeline/${year}/`}
+                    tabindex={groupIdx === 1 ? -1 : undefined}
+                    class="px-4 font-mono text-[11px] tracking-[0.22em] text-cream/45 transition-colors hover:text-mustard"
+                  >
+                    {year}
+                  </a>
                   <span class="h-1 w-1 rounded-full bg-mustard/50"></span>
                 </span>
               ))}
@@ -404,14 +416,14 @@ const stats = [
                 <div class="scanlines pointer-events-none absolute inset-0 opacity-30"></div>
                 <div class="relative">
                   <div class="flex items-center justify-between">
-                    <span class="font-mono text-[11px] tracking-[0.24em] text-cream/70">{era.years}</span>
-                    <span class="stamp border-cream/50 text-cream/80">{era.label}</span>
+                    <span class:list={['font-mono text-[11px] tracking-[0.24em]', era.color === 'mustard' ? 'text-ink/75' : 'text-cream/70']}>{era.years}</span>
+                    <span class:list={['stamp', era.color === 'mustard' ? 'border-ink/50 text-ink' : 'border-cream/50 text-cream/85']}>{era.label}</span>
                   </div>
                   <h3 class="mt-10 font-display text-[clamp(1.8rem,3vw,2.4rem)] leading-tight">{era.name}</h3>
-                  <p class="mt-4 max-w-xs text-sm leading-7 text-cream/80">{era.mood}</p>
+                  <p class:list={['mt-4 max-w-xs text-sm leading-7', era.color === 'mustard' ? 'text-ink/85' : 'text-cream/80']}>{era.mood}</p>
                 </div>
                 <div class:list={['relative mt-10 flex items-center justify-between border-t pt-4', era.color === 'mustard' ? 'border-ink/25' : 'border-cream/25']}>
-                  <span class="font-mono text-[10px] tracking-[0.2em] text-cream/60">进入这个十年</span>
+                  <span class:list={['font-mono text-[10px] tracking-[0.2em]', era.color === 'mustard' ? 'text-ink/75' : 'text-cream/65']}>进入这个十年</span>
                   <svg viewBox="0 0 24 24" class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="square" />
                   </svg>
@@ -546,6 +558,29 @@ const stats = [
           </div>
         </Reveal>
       </div>
+
+      <!-- 影像馆入口条 -->
+      <Reveal delay={160} class="mt-5">
+        <a
+          href="/gallery/"
+          class="paper-card paper-card-hover group flex flex-wrap items-center justify-between gap-4 bg-paper-deep px-6 py-5 sm:px-8"
+        >
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="label-mono text-vermilion">Restored Portraits · 影像馆</span>
+              <span class="font-mono text-[10px] tracking-[0.16em] text-ink-faint">
+                {imageGalleryStats.ips} 个影视 IP · {imageGalleryStats.images.toLocaleString('zh-CN')} 张角色影像
+              </span>
+            </div>
+            <p class="mt-2 font-display text-xl text-ink transition-colors group-hover:text-vermilion sm:text-2xl">
+              翻开那本没有编号的旧相册：那些眉眼、发髻和衣角还停在记忆里
+            </p>
+          </div>
+          <span class="btn-retro shrink-0 group-hover:bg-mustard">
+            进入影像馆 →
+          </span>
+        </a>
+      </Reveal>
     </div>
   </section>
 
@@ -705,6 +740,14 @@ const stats = [
               <div data-memory-content class="mt-6 border-t border-ink/15 pt-6">
                 <p class="text-[15px] leading-8 text-ink-soft" data-memory-text></p>
               </div>
+              <a
+                href="/timeline/"
+                data-memory-link
+                hidden
+                class="mt-6 inline-flex items-center gap-2 border-b-[1.5px] border-ink/30 pb-1 font-mono text-[11px] tracking-[0.16em] text-ink transition-colors hover:border-vermilion hover:text-vermilion"
+              >
+                翻开这条记忆的完整档案 →
+              </a>
             </div>
             <span class="pointer-events-none absolute bottom-4 right-6 font-mono text-[8rem] leading-none text-ink/[0.035]">♪</span>
           </div>
@@ -738,6 +781,9 @@ const stats = [
     }
     .is-playing .vinyl-disc {
       animation-play-state: running;
+    }
+    .is-playing .vinyl-tonearm {
+      transform: rotate(31deg);
     }
     @keyframes vinyl-spin {
       from { transform: rotate(0deg); }

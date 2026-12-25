@@ -1,6 +1,7 @@
 ---
 import type { Song } from '../../../types';
 import CoverArt from '../../shared/CoverArt.astro';
+import MemoryStamp from '../../shared/MemoryStamp.astro';
 import SongAudioPlayer from './SongAudioPlayer.astro';
 
 interface Props {
@@ -128,6 +129,16 @@ const accentBorder = accent === 'vermilion' ? 'border-vermilion/60' : accent ===
             </p>
           )
         }
+
+        <MemoryStamp
+          id={song.id}
+          kind="music"
+          title={song.title}
+          year={song.year}
+          href={`/music/${song.id}/`}
+          tone="dark"
+          class="mt-6"
+        />
 
         <p class={`mt-5 font-mono text-[9px] tracking-[0.16em] ${accentText}`}>
           {eraLabel} · 收录于《流金岁月》精选曲库

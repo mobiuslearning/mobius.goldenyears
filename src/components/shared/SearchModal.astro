@@ -1,0 +1,130 @@
+---
+/**
+ * 全局搜索面板（⌘K / Ctrl+K / 导航栏搜索按钮触发）
+ * 首次打开时按需加载静态 /search-index.json，零后端、零追踪。
+ */
+const hotTags = ['1994', '周杰伦', '大话西游', '小霸王', '仙剑奇侠传', '哈利波特', '还珠格格', '打陀螺'];
+
+const kindTabs = [
+  { key: 'all', label: '全部' },
+  { key: 'year', label: '年份' },
+  { key: 'music', label: '音乐' },
+  { key: 'movie', label: '影视' },
+  { key: 'book', label: '书籍' },
+  { key: 'toy', label: '老物件' },
+  { key: 'gallery', label: '影像馆' },
+  { key: 'event', label: '大事' },
+];
+---
+
+<div
+  data-search-modal
+  class="fixed inset-0 z-[85] hidden items-start justify-center bg-night/75 px-4 pb-8 pt-[10vh] backdrop-blur-sm sm:pt-[12vh]"
+  role="dialog"
+  aria-modal="true"
+  aria-label="全站搜索"
+>
+  <div
+    data-search-dialog
+    class="relative flex max-h-[76vh] w-full max-w-2xl flex-col overflow-hidden border-[1.5px] border-ink bg-cream text-ink shadow-[8px_8px_0_0_rgba(22,17,13,0.9)]"
+  >
+    <!-- 顶部输入栏 -->
+    <div class="flex items-center gap-3 border-b-[1.5px] border-ink/20 bg-paper px-4 py-3.5 sm:px-5">
+      <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-vermilion" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" stroke-linecap="square" />
+      </svg>
+      <label for="global-search-input" class="sr-only">搜索全站记忆</label>
+      <input
+        id="global-search-input"
+        data-search-modal-input
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="搜年份、歌名、歌手、影视、书籍、老物件、影像馆……"
+        class="w-full bg-transparent font-body text-[15px] text-ink outline-none placeholder:text-ink-faint/70"
+      />
+      <button
+        type="button"
+        data-search-close
+        class="shrink-0 border border-ink/25 bg-cream px-2 py-1 font-mono text-[10px] tracking-[0.14em] text-ink-soft transition-colors hover:border-ink hover:bg-mustard hover:text-ink"
+        aria-label="关闭搜索"
+      >
+        ESC
+      </button>
+    </div>
+
+    <!-- 分类筛选条 -->
+    <div class="flex flex-wrap items-center gap-1.5 border-b border-ink/10 bg-paper/60 px-4 py-2.5 sm:px-5" data-search-tabs>
+      {
+        kindTabs.map((tab, index) => (
+          <button
+            type="button"
+            data-search-tab={tab.key}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            class:list={[
+              'border px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] transition-colors',
+              index === 0
+                ? 'border-ink bg-ink text-cream'
+                : 'border-ink/20 bg-cream text-ink-soft hover:border-ink hover:text-ink',
+            ]}
+          >
+            {tab.label}
+          </button>
+        ))
+      }
+      <span data-search-status class="ml-auto font-mono text-[9px] tracking-[0.16em] text-ink-faint"></span>
+    </div>
+
+    <!-- 结果列表 -->
+    <div class="flex-1 overflow-y-auto px-3 py-3 sm:px-4" data-search-body>
+      <!-- 初始状态：热门关键词 -->
+      <div data-search-hot class="p-2">
+        <p class="font-mono text-[10px] tracking-[0.22em] text-ink-faint">HOT SEARCH · 大家常搜</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          {
+            hotTags.map((tag) => (
+              <button
+                type="button"
+                data-search-chip={tag}
+                class="border-[1.5px] border-ink/20 bg-paper px-3 py-1.5 font-body text-xs text-ink-soft transition-all hover:-translate-y-0.5 hover:border-ink hover:bg-mustard hover:text-ink"
+              >
+                {tag}
+              </button>
+            ))
+          }
+        </div>
+        <div class="mt-6 grid gap-2 border-t border-ink/10 pt-4 sm:grid-cols-2">
+          <a href="/time-machine/" class="flex items-center justify-between border border-ink/15 bg-paper/70 px-3.5 py-2.5 text-xs transition-colors hover:border-vermilion hover:text-vermilion">
+            <span class="font-display text-sm">启动时光机 · 生成年代记忆卡</span>
+            <span class="font-mono text-[10px] text-ink-faint">→</span>
+          </a>
+          <a href="/gallery/" class="flex items-center justify-between border border-ink/15 bg-paper/70 px-3.5 py-2.5 text-xs transition-colors hover:border-vermilion hover:text-vermilion">
+            <span class="font-display text-sm">逛影像馆 · 57 个影视 IP</span>
+            <span class="font-mono text-[10px] text-ink-faint">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 搜索结果 -->
+      <ul data-search-results class="hidden space-y-1" role="listbox"></ul>
+
+      <!-- 空状态 -->
+      <div data-search-empty class="hidden py-10 text-center">
+        <p class="font-display text-lg text-ink">档案馆里暂时没翻到这条记忆</p>
+        <p class="mt-1.5 text-xs text-ink-faint">试试换个年份（如 1994）、歌手名、片名或老物件名称。</p>
+      </div>
+    </div>
+
+    <!-- 底部快捷键提示 -->
+    <div class="flex items-center justify-between border-t border-ink/15 bg-paper px-4 py-2 font-mono text-[9px] tracking-[0.16em] text-ink-faint sm:px-5">
+      <span class="hidden items-center gap-3 sm:inline-flex">
+        <span>↑ ↓ 选择</span>
+        <span>↵ 打开</span>
+        <span>ESC 关闭</span>
+      </span>
+      <span class="sm:hidden">点击结果直接跳转</span>
+      <span>LOCAL INDEX · 零跟踪</span>
+    </div>
+  </div>
+</div>
