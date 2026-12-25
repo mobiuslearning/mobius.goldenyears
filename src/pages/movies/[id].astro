@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionHeader from '../../components/shared/SectionHeader.astro';
 import Reveal from '../../components/shared/Reveal.astro';
 import CoverArt from '../../components/shared/CoverArt.astro';
+import MemoryStamp from '../../components/shared/MemoryStamp.astro';
 import { movies } from '../../data/culture/movies';
 import { eventsForYear } from '../../data/events/index';
 import { imagesFor } from '../../data/images';
@@ -200,6 +201,16 @@ const metaDescription = `${movie.title}（${movie.year}，${movie.type}，${movi
             <a href="/movies/" class="btn-retro">← 返回片库</a>
             <a href={`/timeline/${movie.year}/`} class="btn-retro btn-retro-solid">打开 {movie.year} 年 →</a>
           </div>
+
+          <MemoryStamp
+            id={movie.id}
+            kind="movie"
+            title={movie.title}
+            year={movie.year}
+            href={`/movies/${movie.id}/`}
+            tone="dark"
+            class="mt-5"
+          />
         </div>
       </div>
     </div>

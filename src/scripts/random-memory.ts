@@ -8,6 +8,7 @@ interface Memory {
   title: string;
   meta: string;
   text: string;
+  href?: string;
 }
 
 function init() {
@@ -27,6 +28,7 @@ function init() {
   const titleEl = card.querySelector<HTMLElement>('[data-memory-title]');
   const metaEl = card.querySelector<HTMLElement>('[data-memory-meta]');
   const textEl = card.querySelector<HTMLElement>('[data-memory-text]');
+  const linkEl = card.querySelector<HTMLAnchorElement>('[data-memory-link]');
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-memory-shuffle]');
   let lastIndex = -1;
 
@@ -43,6 +45,14 @@ function init() {
     if (titleEl) titleEl.textContent = item.title;
     if (metaEl) metaEl.textContent = item.meta;
     if (textEl) textEl.textContent = item.text;
+    if (linkEl) {
+      if (item.href) {
+        linkEl.href = item.href;
+        linkEl.hidden = false;
+      } else {
+        linkEl.hidden = true;
+      }
+    }
 
     card.classList.remove('is-shuffling');
     void card.offsetWidth;

@@ -1,0 +1,76 @@
+---
+/**
+ * 拾光印章：在作品详情页标记「我听过 / 我读过 / 我看过 / 我玩过」。
+ * 纯浏览器 localStorage 存储，零后端、零追踪，可在时光机页汇总查看。
+ */
+interface Props {
+  id: string;
+  kind: 'music' | 'book' | 'movie' | 'toy';
+  title: string;
+  year: number;
+  href: string;
+  tone?: 'dark' | 'light';
+  class?: string;
+}
+
+const { id, kind, title, year, href, tone = 'dark', class: className = '' } = Astro.props;
+
+const VERB: Record<Props['kind'], { idle: string; active: string }> = {
+  music: { idle: '我听过这首歌', active: '已盖章 · 我听过' },
+  book: { idle: '我读过这本书', active: '已盖章 · 我读过' },
+  movie: { idle: '我看过这部片', active: '已盖章 · 我看过' },
+  toy: { idle: '我玩过这件物件', active: '已盖章 · 我玩过' },
+};
+
+const verb = VERB[kind];
+const isDark = tone === 'dark';
+---
+
+<div
+  class:list={['flex flex-wrap items-center gap-3', className]}
+  data-memory-stamp-wrap
+>
+  <button
+    type="button"
+    data-memory-stamp
+    data-stamp-id={`${kind}:${id}`}
+    data-stamp-kind={kind}
+    data-stamp-title={title}
+    data-stamp-year={String(year)}
+    data-stamp-href={href}
+    data-label-idle={verb.idle}
+    data-label-active={verb.active}
+    data-tone={tone}
+    aria-pressed="false"
+    class:list={[
+      'group inline-flex items-center gap-2.5 border-[1.5px] px-3.5 py-2 font-mono text-[11px] font-bold tracking-[0.14em] transition-all duration-200',
+      isDark
+        ? 'border-cream/35 bg-night-soft/80 text-cream hover:border-mustard hover:text-mustard'
+        : 'border-ink bg-cream text-ink shadow-print-sm hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-mustard',
+    ]}
+  >
+    <span
+      data-stamp-seal
+      class:list={[
+        'grid h-5 w-5 place-items-center border text-[10px] leading-none transition-transform duration-200',
+        isDark ? 'border-cream/40 text-cream/80' : 'border-ink/40 text-ink/70',
+      ]}
+      aria-hidden="true"
+    >
+      印
+    </span>
+    <span data-stamp-text>{verb.idle}</span>
+  </button>
+
+  <a
+    href="/time-machine/#my-stamps"
+    data-stamp-summary
+    hidden
+    class:list={[
+      'font-mono text-[10px] tracking-[0.16em] transition-colors',
+      isDark ? 'text-cream/45 hover:text-mustard' : 'text-ink-faint hover:text-vermilion',
+    ]}
+  >
+    我的印章簿 (<span data-stamp-total>0</span>) →
+  </a>
+</div>

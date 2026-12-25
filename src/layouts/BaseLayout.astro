@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Nav from '../components/shared/Nav.astro';
 import Footer from '../components/shared/Footer.astro';
 import Lightbox from '../components/shared/Lightbox.astro';
+import SearchModal from '../components/shared/SearchModal.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -78,6 +79,7 @@ const ogImage = new URL(image, siteUrl).toString();
     <Footer />
 
     <Lightbox />
+    <SearchModal />
 
     <button
       type="button"
@@ -97,6 +99,8 @@ const ogImage = new URL(image, siteUrl).toString();
       import '../scripts/site';
       import '../scripts/image-fallback';
       import '../scripts/lightbox';
+      import '../scripts/search';
+      import '../scripts/memory-stamp';
     </script>
     <slot name="scripts" />
   </body>

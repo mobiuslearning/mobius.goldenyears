@@ -5,6 +5,7 @@ import Reveal from '../components/shared/Reveal.astro';
 import { site, eras } from '../data/site';
 import { allEvents } from '../data/events';
 import { songs } from '../data/culture/music';
+import { books } from '../data/culture/books';
 import { movies } from '../data/culture/movies';
 import { toys } from '../data/nostalgia/toys';
 
@@ -19,6 +20,7 @@ const tmData = {
     d: event.description,
   })),
   songs: songs.map((song) => ({
+    id: song.id,
     y: song.year,
     t: song.title,
     a: song.artist,
@@ -26,7 +28,17 @@ const tmData = {
     l: song.lyric,
     d: song.description,
   })),
+  books: books.map((book) => ({
+    id: book.id,
+    y: book.year,
+    t: book.title,
+    a: book.author,
+    c: book.category,
+    q: book.quote,
+    d: book.description,
+  })),
   movies: movies.map((movie) => ({
+    id: movie.id,
     y: movie.year,
     t: movie.title,
     ty: movie.type,
@@ -35,6 +47,7 @@ const tmData = {
     d: movie.description,
   })),
   toys: toys.map((toy) => ({
+    id: toy.id,
     y: toy.yearStart,
     e: toy.yearEnd,
     n: toy.name,
@@ -53,13 +66,13 @@ const tmData = {
 const tmJson = JSON.stringify(tmData).replace(/</g, '\\u003c');
 
 const steps = [
-  { index: '01', title: '输入出生年份', text: '1980—2009 之间的任意一年，或者直接按 90、95 这样的两位数输入。' },
-  { index: '02', title: '生成本人的记忆卡', text: '那一年的大事、你几岁、童年在哪几年、青春期的背景音乐。' },
-  { index: '03', title: '带走 / 分享', text: '一键复制成一段文字，发给同年代的朋友，看看谁还记得。' },
+  { index: '01', title: '输入出生年份', text: '1980—2009 之间的任意一年，或者直接按 88、90、95、02 这样的两位数输入。' },
+  { index: '02', title: '生成本人的记忆卡', text: '那一年的大事、你几岁、童年在哪几年、歌单书单影视与老物件，每条都能点进去看。' },
+  { index: '03', title: '带走 / 存图分享', text: '一键保存为高清复古记忆卡图片，或复制文字发给同年代的朋友。' },
 ];
 ---
 
-<BaseLayout title="你的年代记忆卡" description="输入你的出生年份，生成一张属于 80 后、90 后的年代记忆卡：出生那年的中国与世界、童年 BGM、玩过的玩具、看过的影视。">
+<BaseLayout title="你的年代记忆卡" description="输入你的出生年份，生成一张属于 80 后、90 后的年代记忆卡：出生那年的中国与世界、童年 BGM、青春书单、玩过的玩具、看过的影视，支持保存图片。">
   <!-- ============================== HERO ============================== -->
   <section class="relative overflow-hidden bg-night pb-16 pt-14 text-cream sm:pb-20 sm:pt-20">
     <div class="pointer-events-none absolute inset-0 opacity-[0.08] line-grid"></div>
@@ -69,7 +82,7 @@ const steps = [
 
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <p class="font-mono text-[10px] tracking-[0.3em] text-mustard">GY-TM / OS v1.0 · ONLINE</p>
+        <p class="font-mono text-[10px] tracking-[0.3em] text-mustard">GY-TM / OS v2.0 · ONLINE</p>
         <div class="flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] text-cream/40">
           <span class="h-1.5 w-1.5 animate-blink rounded-full bg-jade"></span>
           SIGNAL READY
@@ -110,7 +123,7 @@ const steps = [
             </div>
             <div class="mt-4 flex flex-wrap items-center gap-2">
               <span class="font-mono text-[10px] tracking-[0.18em] text-cream/35">快速选择</span>
-              {[1985, 1990, 1995, 2000].map((year) => (
+              {[1982, 1985, 1988, 1990, 1993, 1995, 1998, 2000, 2005].map((year) => (
                 <a
                   href={`/time-machine/?birth=${year}`}
                   class="border border-cream/20 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-cream/60 transition-colors hover:border-mustard hover:text-mustard"
@@ -118,7 +131,6 @@ const steps = [
                   {year}
                 </a>
               ))}
-              <span class="ml-auto hidden font-mono text-[9px] tracking-[0.18em] text-cream/25 sm:block">1980 — 2009</span>
             </div>
           </form>
         </div>
@@ -129,12 +141,13 @@ const steps = [
               <span class="font-mono text-[9px] tracking-[0.26em] text-cream/40">SYSTEM CHECK</span>
               <span class="flex gap-1.5"><i class="h-2 w-2 rounded-full bg-vermilion"></i><i class="h-2 w-2 rounded-full bg-mustard"></i><i class="h-2 w-2 rounded-full bg-jade"></i></span>
             </div>
-            <div class="mt-4 space-y-3 font-mono text-[11px] leading-5">
+            <div class="mt-4 space-y-2.5 font-mono text-[11px] leading-5">
               <p class="flex justify-between"><span class="text-cream/35">EVENT ARCHIVE</span><span class="text-cream">{String(allEvents.length).padStart(3, '0')} RECORDS</span></p>
               <p class="flex justify-between"><span class="text-cream/35">MUSIC TAPES</span><span class="text-cream">{String(songs.length).padStart(3, '0')} TRACKS</span></p>
+              <p class="flex justify-between"><span class="text-cream/35">BOOKSHELF</span><span class="text-cream">{String(books.length).padStart(3, '0')} BOOKS</span></p>
               <p class="flex justify-between"><span class="text-cream/35">FILM REELS</span><span class="text-cream">{String(movies.length).padStart(3, '0')} POSTERS</span></p>
               <p class="flex justify-between"><span class="text-cream/35">OBJECTS</span><span class="text-cream">{String(toys.length).padStart(3, '0')} ITEMS</span></p>
-              <p class="flex justify-between border-t border-cream/10 pt-3"><span class="text-cream/35">RANGE</span><span class="text-mustard">1980 — 2009</span></p>
+              <p class="flex justify-between border-t border-cream/10 pt-2.5"><span class="text-cream/35">RANGE</span><span class="text-mustard">1980 — 2009</span></p>
             </div>
             <div class="mt-5 flex items-end gap-[3px]" aria-hidden="true">
               {Array.from({ length: 32 }).map((_, index) => (
@@ -214,13 +227,23 @@ const steps = [
           </div>
         </div>
 
-        <!-- 影视 -->
-        <div class="paper-card p-6 sm:p-7">
-          <div class="flex items-baseline justify-between gap-3 border-b border-ink/15 pb-3">
-            <h2 class="font-display text-2xl text-ink">那几年看过的影视</h2>
-            <span class="font-mono text-[10px] tracking-[0.2em] text-ink-faint">SCREEN</span>
+        <!-- 影视 + 书籍 -->
+        <div class="grid gap-5 lg:grid-cols-2">
+          <div class="paper-card p-6 sm:p-7">
+            <div class="flex items-baseline justify-between gap-3 border-b border-ink/15 pb-3">
+              <h2 class="font-display text-2xl text-ink">那几年看过的影视</h2>
+              <span class="font-mono text-[10px] tracking-[0.2em] text-ink-faint">SCREEN</span>
+            </div>
+            <ul data-tm-movies class="mt-2"></ul>
           </div>
-          <ul data-tm-movies class="mt-2 sm:columns-2 sm:gap-10"></ul>
+
+          <div class="paper-card p-6 sm:p-7">
+            <div class="flex items-baseline justify-between gap-3 border-b border-ink/15 pb-3">
+              <h2 class="font-display text-2xl text-ink">青春期读过的书</h2>
+              <span class="font-mono text-[10px] tracking-[0.2em] text-ink-faint">BOOKSHELF</span>
+            </div>
+            <ul data-tm-books class="mt-2"></ul>
+          </div>
         </div>
 
         <!-- 大事 -->
@@ -232,17 +255,55 @@ const steps = [
           <ul data-tm-events class="mt-3"></ul>
         </div>
 
-        <!-- 复制 -->
+        <!-- 带走：存图 + 复制 -->
         <div class="flex flex-wrap items-center gap-4 border-[1.5px] border-ink bg-night p-6 text-cream shadow-print sm:justify-between sm:p-8">
           <div>
-            <p class="font-display text-2xl">把这张卡带走</p>
-            <p class="mt-1 text-sm text-cream/55">复制成一段文字，发给和你同一年出生的人。</p>
+            <p class="font-display text-2xl">把这张记忆卡带走</p>
+            <p class="mt-1 text-sm text-cream/55">保存成高清复古记忆卡图片，或者复制成文字发给同年代的人。</p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <button type="button" data-tm-copy class="btn-retro border-mustard bg-mustard text-ink hover:bg-cream">复制记忆卡</button>
-            <span data-tm-copy-status class="font-mono text-[10px] tracking-[0.14em] text-cream/60"></span>
+            <button type="button" data-tm-download class="btn-retro border-mustard bg-mustard text-ink hover:bg-cream">
+              保存记忆卡图片
+            </button>
+            <button type="button" data-tm-copy class="btn-retro border-cream/50 bg-transparent text-cream hover:border-cream hover:bg-cream hover:text-ink">
+              复制文字
+            </button>
+            <span data-tm-copy-status class="font-mono text-[10px] tracking-[0.14em] text-cream/65"></span>
           </div>
         </div>
+      </div>
+
+      <!-- ============================== 我的拾光印章簿 ============================== -->
+      <div id="my-stamps" class="mt-16 scroll-mt-24 border-t-[1.5px] border-ink/20 pt-12">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="label-mono text-vermilion">My Stamp Book · 本地印章簿</p>
+            <h2 class="mt-2 font-display text-3xl text-ink">你盖章收藏的记忆</h2>
+            <p class="mt-2 text-sm leading-7 text-ink-soft">
+              在任意歌曲、书籍、影视或老物件详情页点击「我听过 / 我读过 / 我看过 / 我玩过」，就会盖在这里。仅保存在本机浏览器。
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span data-stamps-count class="font-mono text-[10px] tracking-[0.2em] text-ink-faint">0 枚印章</span>
+            <button
+              type="button"
+              data-stamps-clear
+              hidden
+              class="border border-ink/25 bg-cream px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-ink-faint transition-colors hover:border-vermilion hover:text-vermilion"
+            >
+              清空印章
+            </button>
+          </div>
+        </div>
+
+        <div data-stamps-empty class="mt-6 border-[1.5px] border-dashed border-ink/25 bg-cream/60 p-6 text-sm leading-7 text-ink-soft">
+          还没有盖过印章。去 <a href="/music/" class="font-medium text-vermilion underline">音乐</a>、
+          <a href="/movies/" class="font-medium text-vermilion underline">影视</a>、
+          <a href="/books/" class="font-medium text-vermilion underline">书籍</a> 或
+          <a href="/toys/" class="font-medium text-vermilion underline">老物件</a> 详情页盖下你的第一枚记忆印章吧。
+        </div>
+
+        <ul data-stamps-list hidden class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></ul>
       </div>
     </div>
   </section>
