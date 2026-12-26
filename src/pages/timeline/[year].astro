@@ -8,6 +8,7 @@ import { songs } from '../../data/culture/music';
 import { books } from '../../data/culture/books';
 import { movies } from '../../data/culture/movies';
 import { toys } from '../../data/nostalgia/toys';
+import { archiveStats } from '../../data/archiveStats';
 import YearHero from '../../components/timeline/YearHero.astro';
 import YearTimeline from '../../components/timeline/YearTimeline.astro';
 import YearCulture from '../../components/timeline/YearCulture.astro';
@@ -18,6 +19,8 @@ export function getStaticPaths() {
 }
 
 const year = Number(Astro.params.year);
+const archiveYearCount =
+  archiveStats.yearCounts[String(year) as keyof typeof archiveStats.yearCounts] ?? 0;
 const events = eventsByYear.get(year) ?? [];
 
 /** 无日期的条目排在后面，按 category 的固定顺序 */
@@ -96,6 +99,25 @@ const description = `${year} 年：${oneLiner}`;
   <YearTimeline year={year} events={sortedEvents} />
 
   <YearCulture year={year} songs={yearSongs} books={yearBooks} movies={yearMovies} toys={yearToys} />
+
+  {
+    archiveYearCount > 0 && (
+      <section class="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+        <a
+          href={`/archive/?year=${year}`}
+          class="paper-card paper-card-hover group flex flex-wrap items-center justify-between gap-4 bg-paper-deep px-6 py-5 sm:px-8"
+        >
+          <div>
+            <p class="label-mono text-vermilion">Grand Archive · {year} 年开放档案</p>
+            <p class="mt-1.5 font-display text-xl text-ink transition-colors group-hover:text-vermilion sm:text-2xl">
+              在万卷档案馆继续翻阅 {year} 年的全部 {archiveYearCount.toLocaleString('zh-CN')} 条历史大事、电影、专辑与游戏
+            </p>
+          </div>
+          <span class="btn-retro shrink-0 group-hover:bg-mustard">打开 {year} 年档案 →</span>
+        </a>
+      </section>
+    )
+  }
 
   <YearNav prev={prev} next={next} />
 </BaseLayout>

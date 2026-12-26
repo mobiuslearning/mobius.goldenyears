@@ -5,7 +5,7 @@ const year = new Date().getFullYear();
 const columns = [
   {
     title: '时光目录',
-    links: site.nav.filter((item) => ['/', '/timeline/'].includes(item.href)).map((item) => ({
+    links: site.nav.filter((item) => ['/', '/timeline/', '/archive/'].includes(item.href)).map((item) => ({
       label: item.label,
       href: item.href,
     })),

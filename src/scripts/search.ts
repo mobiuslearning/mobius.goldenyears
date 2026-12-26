@@ -46,6 +46,8 @@ function initSearch() {
   const listEl = modal?.querySelector<HTMLUListElement>('[data-search-results]');
   const emptyEl = modal?.querySelector<HTMLElement>('[data-search-empty]');
   const statusEl = modal?.querySelector<HTMLElement>('[data-search-status]');
+  const archiveLink = modal?.querySelector<HTMLAnchorElement>('[data-search-archive-link]');
+  const archiveText = modal?.querySelector<HTMLElement>('[data-search-archive-text]');
   const tabs = Array.from(modal?.querySelectorAll<HTMLButtonElement>('[data-search-tab]') ?? []);
   const chips = Array.from(modal?.querySelectorAll<HTMLButtonElement>('[data-search-chip]') ?? []);
   const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-search-trigger]'));
@@ -116,11 +118,21 @@ function initSearch() {
     const raw = input.value.trim();
     const query = raw.toLowerCase();
 
+    if (archiveLink && archiveText) {
+      if (raw) {
+        archiveLink.href = `/archive/?q=${encodeURIComponent(raw)}`;
+        archiveText.textContent = `在万卷档案馆（13,643 条）中继续检索「${raw}」`;
+        archiveLink.hidden = false;
+      } else {
+        archiveLink.hidden = true;
+      }
+    }
+
     if (!query && activeKind === 'all') {
       hotEl.classList.remove('hidden');
       listEl.classList.add('hidden');
       emptyEl.classList.add('hidden');
-      if (statusEl && indexData) statusEl.textContent = `${indexData.length} 条档案`;
+      if (statusEl && indexData) statusEl.textContent = `${indexData.length} 条精编档案`;
       activeIdx = -1;
       return;
     }
@@ -229,6 +241,7 @@ function initSearch() {
         item.classList.toggle('border-ink/20', !isCurrent);
         item.classList.toggle('bg-cream', !isCurrent);
         item.classList.toggle('text-ink-soft', !isCurrent);
+        item.classList.toggle('hover:text-ink', !isCurrent);
       });
       await ensureIndex();
       render();
