@@ -1,0 +1,222 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { archiveStats } from '../data/archiveStats';
+import { site } from '../data/site';
+
+const years = Array.from({ length: site.endYear - site.startYear + 1 }, (_, i) => site.startYear + i);
+
+const categories = [
+  { key: 'all', label: '全部档案', count: archiveStats.total },
+  { key: 'music', label: '音乐', count: archiveStats.categories.music },
+  { key: 'game', label: '电子游戏', count: archiveStats.categories.game },
+  { key: 'event', label: '历史大事件', count: archiveStats.categories.event },
+  { key: 'movie', label: '电影', count: archiveStats.categories.movie },
+  { key: 'book', label: '书籍小说', count: archiveStats.categories.book },
+  { key: 'tv', label: '电视剧', count: archiveStats.categories.tv },
+  { key: 'anime', label: '动画漫画', count: archiveStats.categories.anime },
+];
+
+const hotQueries = ['香港', '周杰伦', '任天堂', '北京', '张国荣', '武侠', '奥运', '街机'];
+---
+
+<BaseLayout
+  title="万卷档案馆"
+  description={`收录 ${archiveStats.total.toLocaleString('zh-CN')} 条 1980–2009 年真实中文年代档案：历史大事件、电影、电视剧、音乐专辑与歌曲、电子游戏、书籍与动画漫画，支持按年份与分类分页检索。`}
+>
+  <!-- ============================== HERO ============================== -->
+  <section class="relative overflow-hidden border-b-[1.5px] border-ink bg-night text-cream">
+    <div class="pointer-events-none absolute inset-0 opacity-[0.08] line-grid"></div>
+    <div class="scanlines pointer-events-none absolute inset-0 opacity-50"></div>
+    <div class="pointer-events-none absolute -right-24 top-1/4 h-80 w-80 rounded-full border-[18px] border-mustard/10"></div>
+
+    <div class="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:px-8 lg:py-20">
+      <div>
+        <p class="font-mono text-[10px] tracking-[0.3em] text-mustard">OPEN ARCHIVE · 1980—2009</p>
+        <h1 class="mt-4 font-display text-[clamp(2.6rem,6vw,4.8rem)] leading-[0.95]">
+          万卷档案馆
+          <span class="mt-2 block text-[0.42em] tracking-[0.28em] text-stroke-cream">GRAND ARCHIVE</span>
+        </h1>
+        <p class="mt-6 max-w-xl text-[15px] leading-8 text-cream/70">
+          在精编馆藏之外，这里收纳了 1980—2009 年间共 <strong class="font-display text-mustard">{archiveStats.total.toLocaleString('zh-CN')}</strong> 条真实中文年代条目——
+          涵盖历史大事件、华语与海外电影、音乐专辑、电子游戏、书籍与剧集。按年份与分类分片加载，翻到哪一年都是满抽屉的时代回响。
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a href="#archive-browser" class="btn-retro border-mustard bg-mustard text-ink hover:bg-cream">
+            开始翻阅档案 ↓
+          </a>
+          <a href="/timeline/" class="btn-retro border-cream/50 bg-transparent text-cream hover:bg-cream hover:text-ink">
+            回到精编时光轴
+          </a>
+        </div>
+      </div>
+
+      <div class="relative">
+        <div class="border-[1.5px] border-cream/20 bg-night-soft/75 p-5 sm:p-6">
+          <div class="flex items-center justify-between border-b border-cream/15 pb-3">
+            <span class="font-mono text-[9px] tracking-[0.26em] text-cream/40">ARCHIVE INDEX</span>
+            <span class="flex gap-1.5">
+              <i class="h-2 w-2 rounded-full bg-vermilion"></i>
+              <i class="h-2 w-2 rounded-full bg-mustard"></i>
+              <i class="h-2 w-2 rounded-full bg-jade"></i>
+            </span>
+          </div>
+          <dl class="mt-4 grid grid-cols-2 gap-px bg-cream/10">
+            <div class="bg-night px-4 py-3.5">
+              <dt class="font-mono text-[9px] tracking-[0.18em] text-cream/40">收录总数</dt>
+              <dd class="mt-1 font-display text-3xl text-mustard">{archiveStats.total.toLocaleString('zh-CN')}</dd>
+            </div>
+            <div class="bg-night px-4 py-3.5">
+              <dt class="font-mono text-[9px] tracking-[0.18em] text-cream/40">音乐专辑/歌曲</dt>
+              <dd class="mt-1 font-display text-3xl text-cream">{archiveStats.categories.music.toLocaleString('zh-CN')}</dd>
+            </div>
+            <div class="bg-night px-4 py-3.5">
+              <dt class="font-mono text-[9px] tracking-[0.18em] text-cream/40">电子游戏</dt>
+              <dd class="mt-1 font-display text-3xl text-cream">{archiveStats.categories.game.toLocaleString('zh-CN')}</dd>
+            </div>
+            <div class="bg-night px-4 py-3.5">
+              <dt class="font-mono text-[9px] tracking-[0.18em] text-cream/40">历史大事 / 电影</dt>
+              <dd class="mt-1 font-display text-2xl text-cream">
+                {archiveStats.categories.event.toLocaleString('zh-CN')} / {archiveStats.categories.movie.toLocaleString('zh-CN')}
+              </dd>
+            </div>
+          </dl>
+          <p class="mt-4 border-t border-cream/15 pt-3 font-mono text-[9px] leading-5 tracking-[0.14em] text-cream/35">
+            数据来源：{archiveStats.source} · 按分类/年份分片按需加载
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== 档案馆浏览区 ============================== -->
+  <section id="archive-browser" class="scroll-mt-20 bg-paper-texture py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" data-archive-root>
+      <!-- 搜索 + 年份控制栏 -->
+      <div class="paper-card p-5 sm:p-6">
+        <div class="grid gap-4 lg:grid-cols-[1fr_auto_auto] lg:items-center">
+          <div class="flex items-center gap-2.5 border-[1.5px] border-ink/30 bg-paper px-3.5 py-2.5 focus-within:border-vermilion">
+            <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-vermilion" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" stroke-linecap="square" />
+            </svg>
+            <label for="archive-search" class="sr-only">搜索万卷档案馆</label>
+            <input
+              id="archive-search"
+              data-archive-search
+              type="search"
+              autocomplete="off"
+              placeholder="在 13,643 条档案中检索关键词（如：香港、周杰伦、任天堂、奥运）……"
+              class="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-faint/75"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="archive-year" class="font-mono text-[10px] tracking-[0.18em] text-ink-faint">年份</label>
+            <select
+              id="archive-year"
+              data-archive-year
+              class="border-[1.5px] border-ink/30 bg-paper px-3 py-2 font-mono text-xs text-ink outline-none focus:border-vermilion"
+            >
+              <option value="all">全部年份 (1980–2009)</option>
+              <option value="1980s">1980s (1980–1989)</option>
+              <option value="1990s">1990s (1990–1999)</option>
+              <option value="2000s">2000s (2000–2009)</option>
+              <optgroup label="单一年份">
+                {years.map((y) => (
+                  <option value={String(y)}>
+                    {y} 年（{archiveStats.yearCounts[String(y) as keyof typeof archiveStats.yearCounts]} 条）
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            data-archive-reset
+            class="border-[1.5px] border-ink/25 bg-paper px-3.5 py-2 font-mono text-[10px] tracking-[0.16em] text-ink-soft transition-colors hover:border-ink hover:bg-mustard hover:text-ink"
+          >
+            重置筛选
+          </button>
+        </div>
+
+        <!-- 分类筛选芯片 -->
+        <div class="mt-4 flex flex-wrap gap-2 border-t border-ink/10 pt-4" data-archive-cats>
+          {
+            categories.map((cat, idx) => (
+              <button
+                type="button"
+                data-archive-cat={cat.key}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'border-[1.5px] px-3 py-1.5 font-mono text-[10px] tracking-[0.12em] transition-colors',
+                  idx === 0
+                    ? 'border-ink bg-ink text-cream'
+                    : 'border-ink/25 bg-cream text-ink-soft hover:border-ink hover:text-ink',
+                ]}
+              >
+                {cat.label}
+                <span class="ml-1 opacity-65">{cat.count.toLocaleString('zh-CN')}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- 快捷关键词 -->
+        <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-mono text-[10px] tracking-[0.16em] text-ink-faint">试试搜：</span>
+          {
+            hotQueries.map((q) => (
+              <button
+                type="button"
+                data-archive-hot={q}
+                class="border border-ink/15 bg-paper/70 px-2 py-0.5 text-[11px] text-ink-soft transition-colors hover:border-vermilion hover:text-vermilion"
+              >
+                {q}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- 状态与顶部分页栏 -->
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-ink/15 pb-3">
+        <p class="font-mono text-[11px] tracking-[0.14em] text-ink-soft" data-archive-status>
+          正在读取档案分片……
+        </p>
+        <div class="flex items-center gap-2" data-archive-pager-top></div>
+      </div>
+
+      <!-- 加载骨架 -->
+      <div data-archive-loading class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 9 }).map(() => (
+          <div class="h-28 animate-pulse border border-ink/15 bg-cream/60 p-4"></div>
+        ))}
+      </div>
+
+      <!-- 结果网格 -->
+      <ul data-archive-list hidden class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></ul>
+
+      <!-- 空状态 -->
+      <div data-archive-empty hidden class="mt-8 border-[1.5px] border-dashed border-ink/30 bg-cream/60 p-10 text-center">
+        <p class="font-display text-xl text-ink">没有找到符合条件的档案条目</p>
+        <p class="mt-2 text-sm text-ink-soft">试试切换年份、放宽分类，或换一个更简短的关键词。</p>
+      </div>
+
+      <!-- 底部分页栏 -->
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-2" data-archive-pager-bottom></div>
+
+      <!-- 版权署名 -->
+      <div class="mt-12 border-t border-ink/15 pt-6 text-xs leading-6 text-ink-faint">
+        本页万卷档案条目整理自
+        <a href="https://zh.wikipedia.org/" target="_blank" rel="noopener noreferrer" class="underline hover:text-vermilion">中文维基百科</a>，
+        遵循 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer" class="underline hover:text-vermilion">CC BY-SA 4.0</a> 协议开放共享。点击任意条目可直达对应维基百科词条查阅详尽内容。
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import '../scripts/archive';
+  </script>
+</BaseLayout>

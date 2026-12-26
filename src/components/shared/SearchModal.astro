@@ -95,12 +95,12 @@ const kindTabs = [
           }
         </div>
         <div class="mt-6 grid gap-2 border-t border-ink/10 pt-4 sm:grid-cols-2">
-          <a href="/time-machine/" class="flex items-center justify-between border border-ink/15 bg-paper/70 px-3.5 py-2.5 text-xs transition-colors hover:border-vermilion hover:text-vermilion">
-            <span class="font-display text-sm">启动时光机 · 生成年代记忆卡</span>
+          <a href="/archive/" class="flex items-center justify-between border border-ink/15 bg-paper/70 px-3.5 py-2.5 text-xs transition-colors hover:border-vermilion hover:text-vermilion">
+            <span class="font-display text-sm">万卷档案馆 · 13,643 条年代档案</span>
             <span class="font-mono text-[10px] text-ink-faint">→</span>
           </a>
-          <a href="/gallery/" class="flex items-center justify-between border border-ink/15 bg-paper/70 px-3.5 py-2.5 text-xs transition-colors hover:border-vermilion hover:text-vermilion">
-            <span class="font-display text-sm">逛影像馆 · 57 个影视 IP</span>
+          <a href="/time-machine/" class="flex items-center justify-between border border-ink/15 bg-paper/70 px-3.5 py-2.5 text-xs transition-colors hover:border-vermilion hover:text-vermilion">
+            <span class="font-display text-sm">启动时光机 · 生成年代记忆卡</span>
             <span class="font-mono text-[10px] text-ink-faint">→</span>
           </a>
         </div>
@@ -111,9 +111,20 @@ const kindTabs = [
 
       <!-- 空状态 -->
       <div data-search-empty class="hidden py-10 text-center">
-        <p class="font-display text-lg text-ink">档案馆里暂时没翻到这条记忆</p>
-        <p class="mt-1.5 text-xs text-ink-faint">试试换个年份（如 1994）、歌手名、片名或老物件名称。</p>
+        <p class="font-display text-lg text-ink">精编馆藏里暂时没翻到这条记忆</p>
+        <p class="mt-1.5 text-xs text-ink-faint">可以试试在下方「万卷档案馆（13,643 条）」中继续检索。</p>
       </div>
+
+      <!-- 跳转万卷档案馆深搜 -->
+      <a
+        href="/archive/"
+        data-search-archive-link
+        hidden
+        class="mt-3 flex items-center justify-between border-[1.5px] border-ink/25 bg-paper px-3.5 py-2.5 text-xs transition-colors hover:border-vermilion hover:bg-mustard/25"
+      >
+        <span data-search-archive-text class="font-display text-sm text-ink">在万卷档案馆（13,643 条）中继续检索</span>
+        <span class="font-mono text-[10px] tracking-[0.14em] text-vermilion">深搜 →</span>
+      </a>
     </div>
 
     <!-- 底部快捷键提示 -->

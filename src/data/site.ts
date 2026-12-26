@@ -30,6 +30,7 @@ export const site = {
     { label: '影视', href: '/movies/' },
     { label: '影像馆', href: '/gallery/' },
     { label: '老物件', href: '/toys/' },
+    { label: '档案馆', href: '/archive/' },
     { label: '时光机', href: '/time-machine/' },
     { label: '关于', href: '/about/' },
   ],
